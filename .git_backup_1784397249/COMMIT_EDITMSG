@@ -1,0 +1,9 @@
+feat: add news-to-topics feature
+
+基于 NewsNow 项目新增 AI 新闻转化选题功能：
+- 后端：3 个 API 端点（generate / list / [id]）、TopicsTable 数据库类、
+  12 条爆款公式库、OpenAI 兼容 LLM 客户端、prompt 构建与解析器
+- 前端：/topics 路由页面，含多源选择器、选题表格、历史记录、Framer Motion 动画
+- 测试：26 个新增测试用例（formulas / prompt / topics-parser）
+- 配置：auth 中间件白名单加入 /api/topics，example.env.server 新增 LLM 配置项
+- 文档：.trae/specs/add-news-to-topics/ 完整规格文档（spec / tasks / checklist）

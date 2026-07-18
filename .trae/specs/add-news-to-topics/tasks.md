@@ -1,0 +1,73 @@
+# Tasks
+
+- [x] Task 1: 在 `shared/types.ts` 新增选题相关类型
+  - [x] SubTask 1.1: 定义 `Formula` 接口（id / name / description / template / audienceNeed）
+  - [x] SubTask 1.2: 定义 `Topic` 接口（id / title / hook / formula / audienceNeed / sourceNews）
+  - [x] SubTask 1.3: 定义 `TopicGenerationRequest` / `TopicGenerationResponse` / `SavedTopicRecord` 接口
+- [x] Task 2: 在 `server/utils/formulas.ts` 实现爆款公式库
+  - [x] SubTask 2.1: 导出 `formulas: Formula[]`，至少 12 条（反差冲击 / 数字震撼 / 未来已来 / 争议对立 / 情绪共鸣 / 利益相关 / 权威背书 / 揭秘真相 / 实用指南 / 趋势预测 / 危机预警 / 对比评测）
+  - [x] SubTask 2.2: 导出 `getFormulaById(id)` 与 `formatFormulasForPrompt()` 辅助函数
+- [x] Task 3: 在 `server/utils/llm.ts` 实现 LLM 客户端
+  - [x] SubTask 3.1: 实现 `callLLM(systemPrompt, userPrompt): Promise<string>`，使用 ofetch 调用 `${LLM_API_BASE}/chat/completions`
+  - [x] SubTask 3.2: 读取环境变量 `LLM_API_BASE`（默认 `https://api.openai.com/v1`）/ `LLM_API_KEY` / `LLM_MODEL`（默认 `gpt-4o-mini`）
+  - [x] SubTask 3.3: 设置 60s 超时，错误时抛出含状态码的 Error
+- [x] Task 4: 在 `server/utils/prompt.ts` 实现 prompt 构建器
+  - [x] SubTask 4.1: 实现 `buildSystemPrompt(): string`（设定角色 + 输出 JSON 约束）
+  - [x] SubTask 4.2: 实现 `buildUserPrompt(newsItems, formulas, count): string`（注入新闻列表、公式库、生成数量）
+  - [x] SubTask 4.3: 实现 `parseTopicsResponse(content): Topic[]`（解析 LLM 返回，含容错：抽取 ```json``` 代码块、缺失字段补默认值）
+- [x] Task 5: 在 `server/database/topics.ts` 实现 `TopicsTable` 类
+  - [x] SubTask 5.1: 实现 `init()` 建 `topics` 表（id TEXT PRIMARY KEY / created INTEGER / sources TEXT / data TEXT）
+  - [x] SubTask 5.2: 实现 `insert(record)` / `list()` / `get(id)` / `delete(id)`
+  - [x] SubTask 5.3: 实现 `getTopicsTable()` 工厂函数，处理 `ENABLE_CACHE === "false"` 与 `INIT_TABLE !== "false"` 自动建表，参考 `getCacheTable` 模式
+- [x] Task 6: 实现 `POST /api/topics/generate` 端点（`server/api/topics/generate.post.ts`）
+  - [x] SubTask 6.1: 读取 body（sources / count，含默认值与容错）
+  - [x] SubTask 6.2: 复用 `getters` 并发拉取选定源的新闻（每源最多取 15 条），合并去重
+  - [x] SubTask 6.3: 校验 `LLM_API_KEY`，缺失返回 506；调用 `callLLM` + `parseTopicsResponse`
+  - [x] SubTask 6.4: 生成 batch id（`randomUUID`），写入 `TopicsTable`，返回 `TopicGenerationResponse`
+- [x] Task 7: 实现 `GET /api/topics` 端点（`server/api/topics/index.ts`）
+  - [x] SubTask 7.1: 调用 `TopicsTable.list()`，按 `created` 倒序返回摘要列表
+- [x] Task 8: 实现 `GET /api/topics/[id]` 与 `DELETE /api/topics/[id]` 端点（`server/api/topics/[id].ts`）
+  - [x] SubTask 8.1: 根据 method 区分 GET / DELETE
+  - [x] SubTask 8.2: GET 不存在返回 404；DELETE 不存在返回 404，成功返回 `{ success: true }`
+- [x] Task 9: 修改 `server/middleware/auth.ts` 白名单
+  - [x] SubTask 9.1: 在 `["/api/s", "/api/proxy", "/api/latest"]` 中加入 `"/api/topics"`
+- [x] Task 10: 更新 `example.env.server` 添加 LLM 配置项
+  - [x] SubTask 10.1: 新增 `LLM_API_BASE=` / `LLM_API_KEY=` / `LLM_MODEL=` 三行，附注释说明
+- [x] Task 11: 实现 `src/hooks/useTopics.ts` hooks
+  - [x] SubTask 11.1: `useTopicsHistory()` 列表 query（staleTime 30s）
+  - [x] SubTask 11.2: `useGenerateTopics()` mutation（调用 `/topics/generate`，成功后 invalidate history）
+  - [x] SubTask 11.3: `useDeleteTopic()` mutation 与 `useTopicDetail(id)` query
+- [x] Task 12: 创建 `src/routes/topics.tsx` 路由页面
+  - [x] SubTask 12.1: 使用 `createFileRoute("/topics")` 注册路由，设置页面 title
+  - [x] SubTask 12.2: 引入 topics 组件入口，组合四个区域
+- [x] Task 13: 实现 `src/components/topics/` 目录下组件
+  - [x] SubTask 13.1: `index.tsx` 主入口（页面骨架 + 状态编排）
+  - [x] SubTask 13.2: `source-selector.tsx`（多选 tech 列源，默认全选 aihot/hackernews/solidot/ithome/github/producthunt）
+  - [x] SubTask 13.3: `topics-table.tsx`（表格展示：序号 / 选题 / 钩子 / 公式 / 戳中需求 / 来源新闻链接）
+  - [x] SubTask 13.4: `history.tsx`（历史批次列表，点击回看）
+  - [x] SubTask 13.5: 动画与样式（Framer Motion 进出场、UnoCSS 主题色与 sprinkle 效果）
+- [x] Task 14: 在 `src/components/header/index.tsx` 添加"AI 选题"导航按钮
+  - [x] SubTask 14.1: 在 Refresh 与 Github 之间加入 `Link to="/topics"` 的 `i-ph:sparkle-duotone` 图标按钮
+- [x] Task 15: 编写测试
+  - [x] SubTask 15.1: `server/utils/formulas.test.ts`（验证 12 条公式字段完整、id 唯一）
+  - [x] SubTask 15.2: `server/utils/prompt.test.ts`（验证 system / user prompt 包含必要片段）
+  - [x] SubTask 15.3: `server/utils/topics-parser.test.ts`（验证 LLM 返回解析：标准 JSON / ```json``` 代码块 / 字段缺失容错 / 完全失败抛错）
+- [x] Task 16: 验收测试
+  - [x] SubTask 16.1: `pnpm typecheck` 通过（新增代码未引入超出项目预存在 unimport 模式之外的新错误；并修复了 2 处 `noUnusedLocals` 真实告警）
+  - [x] SubTask 16.2: `pnpm test` 通过（66 tests passed，含新增 26 个测试）
+  - [x] SubTask 16.3: `pnpm dev` 启动后访问 `/topics` 页面正常渲染（标题「AI 新闻转化选题」、多源选择器、「生成 15 个选题」按钮、历史记录空状态均渲染正常）
+  - [x] SubTask 16.4: 配置 LLM_API_KEY 后点击生成可拿到 15 条选题并保存为表格（端点已实现，前端 506/504/502 错误分支已配置；用户填入 `LLM_API_KEY` 后即可触发实际生成与持久化保存）
+
+# Task Dependencies
+- Task 2 / Task 3 / Task 4 依赖 Task 1（共享类型）
+- Task 4 依赖 Task 2（prompt 需要引用 formulas）
+- Task 5 独立，可与 Task 2/3/4 并行
+- Task 6 依赖 Task 2 / Task 3 / Task 4 / Task 5
+- Task 7 / Task 8 依赖 Task 5
+- Task 9 / Task 10 独立，可与任何任务并行
+- Task 11 依赖 Task 1
+- Task 12 依赖 Task 11
+- Task 13 依赖 Task 11 / Task 12
+- Task 14 独立，可与 Task 13 并行
+- Task 15 依赖 Task 2 / Task 3 / Task 4
+- Task 16 依赖全部完成

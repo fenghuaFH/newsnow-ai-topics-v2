@@ -1,0 +1,17 @@
+[core]
+	repositoryformatversion = 0
+	filemode = true
+	bare = false
+	logallrefupdates = true
+	ignorecase = true
+	precomposeunicode = true
+[remote "upstream"]
+	url = https://github.com/ourongxing/newsnow.git
+	fetch = +refs/heads/main:refs/remotes/upstream/main
+[branch "main"]
+	remote = upstream
+	merge = refs/heads/main
+	vscode-merge-base = origin/main
+[remote "origin"]
+	url = https://github.com/fenghuaFH/newsnow-ai-topics-v2.git
+	fetch = +refs/heads/*:refs/remotes/origin/*
