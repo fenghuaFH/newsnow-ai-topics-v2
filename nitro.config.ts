@@ -36,9 +36,33 @@ const baseOption: Parameters<typeof viteNitro>[0] = {
 function resolveNitroOption() {
   const nitroOption = { ...baseOption }
 
-  // 优先级：NEON_DATABASE_URL > VERCEL > CF_PAGES > BUN > 默认 SQLite
-  if (process.env.NEON_DATABASE_URL) {
-    // 使用 Neon Postgres 作为数据库后端
+  if (process.env.VERCEL) {
+    // Vercel 部署：使用 vercel preset（Node.js runtime，支持 pg 库）
+    nitroOption.preset = "vercel"
+    if (process.env.NEON_DATABASE_URL) {
+      // 配合 Neon Postgres 作为数据库后端
+      nitroOption.database = {
+        default: {
+          connector: "postgresql",
+          options: {
+            url: process.env.NEON_DATABASE_URL,
+          },
+        },
+      }
+      nitroOption.devDatabase = {
+        default: {
+          connector: "postgresql",
+          options: {
+            url: process.env.NEON_DATABASE_URL,
+          },
+        },
+      }
+    } else {
+      // 未配置 Neon 时，Vercel 上不启用数据库
+      nitroOption.database = undefined
+    }
+  } else if (process.env.NEON_DATABASE_URL) {
+    // 非 Vercel 环境但配置了 Neon：使用 Neon Postgres
     nitroOption.database = {
       default: {
         connector: "postgresql",
@@ -55,10 +79,6 @@ function resolveNitroOption() {
         },
       },
     }
-  } else if (process.env.VERCEL) {
-    nitroOption.preset = "vercel-edge"
-    // You can use other online database, do it yourself. For more info: https://db0.unjs.io/connectors
-    nitroOption.database = undefined
   } else if (process.env.CF_PAGES) {
     nitroOption.preset = "cloudflare-pages"
     nitroOption.unenv = {
