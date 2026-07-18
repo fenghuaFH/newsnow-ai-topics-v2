@@ -29,7 +29,8 @@ export class TopicsTable {
 
   async insert(record: SavedTopicRecord): Promise<void> {
     await this.db.prepare(
-      `INSERT OR REPLACE INTO topics (id, created, sources, data) VALUES (?, ?, ?, ?)`,
+      `INSERT INTO topics (id, created, sources, data) VALUES (?, ?, ?, ?)
+       ON CONFLICT (id) DO UPDATE SET created = EXCLUDED.created, sources = EXCLUDED.sources, data = EXCLUDED.data`,
     ).run(record.id, record.createdAt, JSON.stringify(record.sources), JSON.stringify(record.topics))
     logger.success(`insert topics batch ${record.id}`)
   }
